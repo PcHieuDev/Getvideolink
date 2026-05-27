@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Channel Filter Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-blobs">
+        <div class="blob shape1"></div>
+        <div class="blob shape2"></div>
+        <div class="blob shape3"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1><span class="icon">🚀</span> YouTube Channel Filter Pro</h1>
+            <p>Phân tích, lọc và tìm kiếm video từ bất kỳ kênh YouTube nào với dữ liệu chuyên sâu.</p>
+        </header>
+
+        <section class="card config-section">
+            <h2>1. Thiết lập & Lấy dữ liệu</h2>
+            <div class="form-group">
+                <label for="apiKey">YouTube Data API Key <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" class="help-link">(Lấy ở đâu?)</a></label>
+                <input type="password" id="apiKey" placeholder="Nhập API Key của bạn (Bắt buộc)">
+            </div>
+            <div class="form-group">
+                <label for="channelUrl">Đường dẫn Kênh hoặc Playlist YouTube</label>
+                <input type="text" id="channelUrl" placeholder="Ví dụ: Link Kênh, @handle, hoặc Link Playlist (chứa ?list=...)">
+            </div>
+            
+            <div class="form-group">
+                <label for="videoSource">Nguồn Video <span style="font-size: 0.85em; font-weight: normal; color: #ff9800;">(Tab Streams sẽ tốn Quota gấp 100 lần)</span></label>
+                <select id="videoSource">
+                    <option value="uploads">Chỉ tìm ở tab Video (Tiết kiệm Quota API)</option>
+                    <option value="streams">Chỉ tìm ở tab Streams / Livestreams</option>
+                </select>
+            </div>
+            
+            <div class="actions">
+                <button id="fetchBtn" class="btn primary-btn">Lấy Dữ Liệu Kênh</button>
+            </div>
+            <div id="status" class="status-message"></div>
+            
+            <!-- Progress Bar -->
+            <div class="progress-wrapper" id="progressWrapper" style="display: none;">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">0 / 0 video</div>
+            </div>
+            
+            <div id="channelInfo" class="channel-info" style="display: none;">
+                <img id="channelAvatar" src="" alt="Avatar">
+                <div class="info-text">
+                    <h3 id="channelTitle">Channel Name</h3>
+                    <p id="channelStats">Đang tải thống kê...</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card filter-section" id="filterSection">
+            <h2>2. Bộ lọc thông minh <small style="font-size:0.75rem; font-weight:400; color: var(--text-secondary); margin-left:8px;">Chọn bộ lọc trước rồi nhấn "Lấy Dữ Liệu Kênh" ở trên</small></h2>
+            <div class="filters-grid">
+                <div class="form-group">
+                    <label for="searchKeyword">Từ khóa tìm kiếm</label>
+                    <input type="text" id="searchKeyword" placeholder="Nhập từ khóa có trong tiêu đề...">
+                </div>
+
+                <div class="form-group">
+                    <label for="durationFilter">Độ dài video</label>
+                    <select id="durationFilter">
+                        <option value="any">Tất cả độ dài</option>
+                        <option value="under_5">Dưới 5 phút</option>
+                        <option value="5_10">Từ 5 đến 10 phút</option>
+                        <option value="10_15">Từ 10 đến 15 phút</option>
+                        <option value="15_20">Từ 15 đến 20 phút</option>
+                        <option value="20_30">Từ 20 đến 30 phút</option>
+                        <option value="over_30">Trên 30 phút</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="sortFilter">Sắp xếp theo View</label>
+                    <select id="sortFilter">
+                        <option value="view_desc">▶ Views: Từ Cao xuống Thấp</option>
+                        <option value="view_asc">▶ Views: Từ Thấp đến Cao</option>
+                        <option value="date_desc">Mới nhất</option>
+                        <option value="date_asc">Cũ nhất (Theo thứ tự thời gian)</option>
+                    </select>
+                </div>
+
+                <div class="form-group checkbox-group" style="display: flex; align-items: flex-end; padding-bottom: 5px;">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="spanishFilter">
+                        <span class="checkmark"></span>
+                        Chỉ hiện Video Tiếng Tây Ban Nha
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <section class="card collection-section" id="collectionSection">
+            <h2>3. Danh sách Link Video Thu Thập</h2>
+            <p class="text-secondary" style="margin-bottom: 1.5rem; font-size: 0.95rem;">Dán danh sách các link video bạn đã có sẵn vào đây. Nếu bạn tìm được video phù hợp từ bộ lọc phía trên, nhấn nút thêm để ghép chung vào danh sách này (Hệ thống sẽ tự động bỏ qua nếu link đã tồn tại).</p>
+            <div class="form-group">
+                <textarea id="videoListTextarea" rows="6" placeholder="https://www.youtube.com/watch?v=...&#10;..."></textarea>
+            </div>
+            <div class="actions" style="display: flex; gap: 10px;">
+                <button id="addToListBtn" class="btn primary-btn" style="background: var(--success);"><span class="icon">➕</span> Thêm kết quả lọc vào Danh sách</button>
+                <button id="copyListBtn" class="btn secondary-btn" style="flex: 0 0 auto; width: auto; min-width: 150px;">Sao chép tất cả</button>
+            </div>
+        </section>
+
+
+
+        <section class="results-section">
+            <div class="results-header">
+                <h2>Kết quả tìm kiếm <span id="resultsCount" class="badge">0</span></h2>
+            </div>
+            <div class="video-grid" id="videoGrid">
+                <!-- Video cards will be injected here -->
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
